@@ -266,7 +266,6 @@
           + '<div class="thumb-img"><img src="' + t.img + '" alt="" style="' + hue + '">'
           + '<span class="play-mini">' + ico('play') + '</span>'
           + '<span class="fav ' + (S.fav.indexOf(t.id) > -1 ? 'on' : '') + '" data-act="fav" data-id="' + t.id + '">' + ico('heart') + '</span>'
-          + (t.quote ? '<span class="quote-strip">' + esc(t.quote) + '</span>' : '')
           + '</div>'
           + '<div class="thumb-body"><b>' + t.ar + '</b><small>' + t.en + '</small>'
           + '<span class="meta">' + ico('eye') + t.views + ico('heart') + '</span></div></button>';
