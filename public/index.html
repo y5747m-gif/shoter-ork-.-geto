@@ -1,695 +1,78 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-visual" />
-<title>أورك زون | ORK ZONE — باتل رويال</title>
-<meta name="theme-color" content="#0a0e14" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="أورك زون" />
-<meta name="mobile-web-app-capable" content="yes" />
-<meta name="application-name" content="ORK ZONE" />
-<meta name="screen-orientation" content="landscape" />
-<meta name="orientation" content="landscape" />
-<meta name="x5-orientation" content="landscape" />
-<meta name="x5-page-mode" content="app" />
-<meta name="format-detection" content="telephone=no" />
-<meta name="msapplication-tap-highlight" content="no" />
-<!-- كل الموارد محلية ١٠٠٪ — لا CDN ولا خطوط خارجية: شاشة التحميل لا يمكن أن تتوقف على شبكة -->
-<link rel="stylesheet" href="/css/fonts.css" />
-<link rel="stylesheet" href="/css/style.css" />
-<link rel="manifest" href="/manifest.webmanifest" />
-<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
-<link rel="apple-touch-icon" href="/icons/icon-192.png" />
-<script>
-  /* =======================================================================
-     مُراقب التحميل المُبكر (Fail-safe)
-     يعمل قبل أي ملف آخر في الصفحة، لذا يشطب شاشة التحميل حتى لو:
-       • فشل تحميل main.js (خطأ شبكة / 404 / متصفح لا يدعم ES Modules)
-       • تعطّل التمهيد بخطأ غير متوقع
-       • بطؤ الجهاز أو السيرفر
-     ويُظهر رسالة واضحة + زر إعادة تحميل بدل شاشة عالقة بلا نهاية.
-     ======================================================================= */
-  (function () {
-    var LIMIT = 5000, settled = false, noticeShown = false;
-    function notice(msg) {
-      if (noticeShown) return; noticeShown = true;
-      try {
-        var box = document.createElement('div');
-        box.className = 'boot-fail glass';
-        box.innerHTML = '<b>⚠️ ' + msg + '</b>' +
-          '<span>اللعبة تعمل بالكامل من السيرفر المحلي — لا تحتاج إنترنت.</span>' +
-          '<button class="btn-gold" onclick="location.reload()">إعادة المحاولة 🔄</button>';
-        document.body.appendChild(box);
-      } catch (e) { }
-    }
-    function reveal(reason) {
-      if (settled) return; settled = true;
-      var scr = document.getElementById('scr-loading');
-      if (scr) scr.classList.remove('active');
-      if (window.ORK && window.ORK.profile) {
-        var menu = document.getElementById('scr-menu');
-        if (menu) menu.classList.add('active');
-        try { window.ORK.ui.showMenu(); } catch (e) { }
-      } else {
-        var auth = document.getElementById('scr-auth');
-        if (auth) auth.classList.add('active');
-      }
-      if (reason) notice(reason);
-    }
-    // يُناديه main.js عند اكتمال التمهيد لإلغاء المراقب
-    window.__orkBootOk = function () { settled = true; clearTimeout(timer); };
-    // يُناديه main.js عند فشل التمهيد
-    window.__orkBootFail = function (msg) {
-      try { console.error('[boot]', msg); } catch (e) { }
-      reveal(msg || 'تعذّر إتمام تجهيز اللعبة');
-    };
-    var timer = setTimeout(function () {
-      if (window.ORK && window.ORK.bootDone) return;      // التمهيد اكتمل
-      reveal(window.ORK
-        ? 'التحميل يستغرق وقتاً أطول من المتوقع'
-        : 'تعذّر تحميل ملفات اللعبة — أعد المحاولة أو حدّث متصفحك');
-    }, LIMIT);
-    window.addEventListener('error', function (e) {
-      var t = e && e.target;
-      if (t && t.tagName === 'SCRIPT' && /main\.js/.test(t.src || '')) {
-        window.__orkBootFail('تعذّر تحميل ملفات اللعبة');
-      }
-    }, true);
-  })();
-</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05060f">
+<meta name="description" content="موشن PRO MOTION — تطبيق مونتاج وصناعة الفيديو والموشن جرافيك بالعربي">
+<title>موشن PRO MOTION — مونتاج فيديو احترافي</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/motion.css">
 </head>
 <body>
-<!-- طبقة منع الوضع العمودي — اللعبة تعمل أفقياً فقط على كل الأجهزة -->
-<div id="rotate-overlay" aria-hidden="true">
-  <div class="rotate-card">
-    <div class="rotate-phone">📱<span class="rotate-arrow">↻</span></div>
-    <h2>اللعبة تعمل بالوضع الأفقي فقط</h2>
-    <p id="rotate-msg">قم بتدوير هاتفك أفقياً للمتابعة<br><span>الوضع العمودي غير مدعوم إطلاقاً</span></p>
-    <div class="rotate-bar"><i></i></div>
-    <button class="btn-gold" id="btn-rotate-try">🔄 قفل الشاشة أفقياً + ملء الشاشة</button>
-    <p class="rotate-note" id="rotate-note">لو لم يدور تلقائياً: دوّر الجهاز بيدك 📱↔️</p>
-  </div>
-</div>
-<div id="bg-fx"><canvas id="bg-canvas"></canvas><div class="bg-grid"></div><div class="bg-vignette"></div></div>
 
-<!-- ================= شاشة التحميل ================= -->
-<div class="screen active" id="scr-loading">
-  <div class="load-wrap">
-    <div class="logo-big">
-      <div class="logo-ork">أورك<span class="zap">⚡</span>زون</div>
-      <div class="logo-en">O R K &nbsp; Z O N E</div>
-      <div class="logo-tag">كل خرائط القتال في مكان واحد · ٥٠ لاعباً · أونلاين وأوفلاين</div>
-    </div>
-    <div class="load-bar"><i id="load-fill"></i></div>
-    <div class="load-status" id="load-status">جاري تجهيز الساحة...</div>
-    <div class="load-tips" id="load-tip">نصيحة: اهبط على المناطق الحمراء للحصول على أقوى الأسلحة!</div>
+<div class="stage">
+  <div class="ambient" aria-hidden="true">
+    <span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span>
   </div>
-</div>
 
-<!-- ================= شاشة الدخول ================= -->
-<div class="screen" id="scr-auth">
-  <div class="auth-card glass">
-    <h2 class="title-gold">ادخل الساحة</h2>
-    <div class="tabs">
-      <button class="tab active" data-authtab="guest">لاعب سريع</button>
-      <button class="tab" data-authtab="register">حساب جديد</button>
-      <button class="tab" data-authtab="login">تسجيل الدخول</button>
+  <!-- ============ DESKTOP SIDE PANEL ============ -->
+  <aside class="promo" aria-hidden="false">
+    <div class="promo-logo"></div>
+    <h1 class="promo-title">موشن <span class="grad-text">PRO</span><br><span class="promo-sub">MOTION STUDIO</span></h1>
+    <p class="promo-desc">استوديو مونتاج كامل في جيبك — قص، نصوص متحركة، انتقالات، مؤثرات، فلاتر، صوتيات وتصدير بجودة 4K. كل ده بالعربي وبدون تعقيد.</p>
+    <ul class="promo-list">
+      <li><i data-ic="timeline"></i><div><b>تايم لاين متعدد الطبقات</b><span>فيديو + صوت + نص + مؤثرات في نفس المشروع</span></div></li>
+      <li><i data-ic="effects"></i><div><b>مؤثرات وانتقالات جاهزة</b><span>أكثر من 120 تأثير وانتقال سينمائي</span></div></li>
+      <li><i data-ic="export"></i><div><b>تصدير حتى 4K</b><span>MP4 / MOV / GIF بجودة عالية وسرعة تسريع الجهاز</span></div></li>
+    </ul>
+    <div class="promo-actions">
+      <a class="btn-primary" href="download/motion-pro.apk" download><span>تحميل التطبيق APK</span><i data-ic="export"></i></a>
+      <button class="btn-ghost" data-act="fill-screen"><span>ملء الشاشة</span><i data-ic="share"></i></button>
     </div>
-    <div class="auth-pane" data-pane="guest">
-      <label>اسمك في المعركة</label>
-      <input id="guest-name" maxlength="14" placeholder="اكتب اسمك..." />
-      <button class="btn-gold big" id="btn-guest">ابدأ اللعب فوراً</button>
-      <p class="hint">حساب سريع يُحفظ على هذا الجهاز — يمكنك الترقية لحساب دائم لاحقاً.</p>
-    </div>
-    <div class="auth-pane hidden" data-pane="register">
-      <label>اسم الحساب</label><input id="reg-name" maxlength="14" placeholder="اسم فريد" />
-      <label>كلمة المرور</label><input id="reg-pass" type="password" placeholder="••••••" />
-      <button class="btn-gold big" id="btn-register">إنشاء الحساب</button>
-    </div>
-    <div class="auth-pane hidden" data-pane="login">
-      <label>اسم الحساب</label><input id="login-name" maxlength="14" placeholder="اسمك" />
-      <label>كلمة المرور</label><input id="login-pass" type="password" placeholder="••••••" />
-      <button class="btn-gold big" id="btn-login">دخول</button>
-    </div>
-    <div class="auth-err" id="auth-err"></div>
-  </div>
-</div>
+    <p class="promo-foot">نسخة الويب تعمل بنفس التطبيق • v2.0.0</p>
+  </aside>
 
-<!-- ================= القائمة الرئيسية ================= -->
-<div class="screen" id="scr-menu">
-  <header class="top-bar">
-    <div class="player-card glass" id="pc-mini">
-      <div class="pc-avatar"><canvas id="mini-avatar" width="96" height="96"></canvas><span class="lvl" id="mini-lvl">1</span></div>
-      <div class="pc-info">
-        <div class="pc-name" id="mini-name">لاعب</div>
-        <div class="xp-bar"><i id="mini-xp" style="width:0%"></i><span id="mini-xptxt">0 / 0</span></div>
+  <!-- ============ PHONE ============ -->
+  <div class="device" id="device">
+    <div class="device-notch" aria-hidden="true"></div>
+    <div class="screen" id="screen">
+
+      <div class="statusbar" id="statusbar">
+        <span class="sb-time">9:41</span>
+        <span class="sb-icons">
+          <svg viewBox="0 0 20 12" width="17" height="10" aria-hidden="true"><path d="M1 9h2.2v3H1zM5 6.4h2.2V12H5zM9 3.8h2.2V12H9zM13 .9h2.2V12H13z" fill="currentColor"/></svg>
+          <svg viewBox="0 0 18 13" width="16" height="11" aria-hidden="true"><path d="M9 12.4 11.6 9.6a3.9 3.9 0 0 0-5.2 0zM9 6.1a7.2 7.2 0 0 1 5 2l1.6-1.9a9.9 9.9 0 0 0-13.2 0L4 8.1a7.2 7.2 0 0 1 5-2zM9 2.1c2.7 0 5.2 1 7.1 2.7L17.7 3A14 14 0 0 0 .3 3l1.6 1.8A10.6 10.6 0 0 1 9 2.1z" fill="currentColor"/></svg>
+          <svg viewBox="0 0 26 13" width="24" height="12" aria-hidden="true"><rect x="1" y="1" width="21" height="11" rx="3.4" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/><rect x="3" y="3" width="17" height="7" rx="2" fill="currentColor"/><path d="M24 4.6v3.8a2.2 2.2 0 0 0 0-3.8z" fill="currentColor" fill-opacity=".6"/></svg>
+        </span>
       </div>
-    </div>
-    <div class="currencies">
-      <div class="cur gold" title="الذهب">🪙 <b id="cur-gold">0</b><button class="plus" data-buycur="gold">+</button></div>
-      <div class="cur gems" title="الجواهر">💎 <b id="cur-gems">0</b><button class="plus" data-buycur="gems">+</button></div>
-      <div class="cur bp" title="باس المعركة">🎖️ <b id="cur-bp">مستوى 1</b></div>
-    </div>
-    <div class="top-actions">
-      <div class="prayer-chip" id="prayer-chip" title="الصلاة القادمة">🕌 مواقيت الصلاة</div>
-      <button class="icon-btn" id="btn-settings" title="الإعدادات">⚙️</button>
-      <button class="icon-btn" id="btn-logout" title="خروج">⏏️</button>
-    </div>
-  </header>
 
-  <div class="menu-body">
-    <aside class="side-menu glass">
-      <button class="side-btn active" data-nav="home"><span>🏠</span> الرئيسية</button>
-      <button class="side-btn" data-nav="locker"><span>🧍</span> الشخصيات والأزياء</button>
-      <button class="side-btn" data-nav="store"><span>🛒</span> المتجر</button>
-      <button class="side-btn" data-nav="bp"><span>🎖️</span> باس المعركة</button>
-      <button class="side-btn" data-nav="missions"><span>📜</span> المهام</button>
-      <button class="side-btn" data-nav="rank"><span>🏆</span> لوحة الأبطال</button>
-      <button class="side-btn" data-nav="friends"><span>👥</span> الأصدقاء</button>
-      <button class="side-btn" data-nav="prayer"><span>🕌</span> مواقيت الصلاة</button>
-    </aside>
+      <header class="appbar" id="appbar"></header>
 
-    <main class="menu-main">
-      <!-- الرئيسية -->
-      <section class="pane active" data-pane-id="home">
-        <div class="hero glass">
-          <div class="hero-txt">
-            <div class="season" id="hero-season">الموسم الأول: صعود الملوك</div>
-            <h1>أورك زون</h1>
-            <p>اسقط، تسلّح، وكن آخر من يقف. ٥ خرائط بأشكال مختلفة، ١٠+ أسلحة، ١٢ مقاتلاً بمهارات خاصة، اسكنات أسطورية وعملات ومتجر ضخم.</p>
-            <div class="hero-btns">
-              <button class="btn-gold big" id="btn-daily">🎁 مكافأة الدخول اليومية</button>
-              <button class="btn-gold big" id="btn-online">🌐 لعب أونلاين</button>
-              <button class="btn-ghost big" id="btn-offline">📴 لعب أوفلاين</button>
-              <button class="btn-ghost big" id="btn-private">🔒 غرفة بالأصدقاء</button>
-            </div>
-          </div>
-          <div class="hero-3d"><canvas id="hero-canvas" width="420" height="460"></canvas></div>
-        </div>
-        <div class="cards-row">
-          <div class="stat-card glass"><b id="st-games">0</b><span>مباريات</span></div>
-          <div class="stat-card glass"><b id="st-wins">0</b><span>انتصارات</span></div>
-          <div class="stat-card glass"><b id="st-kills">0</b><span>إقصاءات</span></div>
-          <div class="stat-card glass"><b id="st-dmg">0</b><span>إجمالي الضرر</span></div>
-          <div class="stat-card glass"><b id="st-hs">0</b><span>إصابات رأس</span></div>
-          <div class="stat-card glass"><b id="st-best">0</b><span>أفضل مباراة</span></div>
-        </div>
-      </section>
+      <main class="view" id="view" tabindex="-1"></main>
 
-      <!-- الخزنة -->
-      <section class="pane" data-pane-id="locker">
-        <h2 class="title-gold">خزنة المقاتلين</h2>
-        <div class="locker-grid">
-          <div class="locker-preview glass">
-            <canvas id="locker-canvas" width="320" height="420"></canvas>
-            <div class="locker-info" id="locker-info">—</div>
-            <div class="row">
-              <input id="nickname" maxlength="14" placeholder="اسم اللاعب" class="nick" />
-              <button class="btn-gold" id="btn-setname">تغيير الاسم</button>
-            </div>
-          </div>
-          <div class="locker-list glass">
-            <div class="tabs">
-              <button class="tab active" data-lockertab="chars">🧍 الشخصيات</button>
-              <button class="tab" data-lockertab="skins">✨ الأزياء</button>
-              <button class="tab" data-lockertab="wskins">🔫 أزياء الأسلحة</button>
-              <button class="tab" data-lockertab="parachutes">🪂 المظلات</button>
-              <button class="tab" data-lockertab="emotes">😄 الرقصات</button>
-            </div>
-            <div class="shop-grid" id="locker-grid"></div>
-          </div>
-        </div>
-      </section>
+      <nav class="tabbar" id="tabbar" aria-label="التنقل الرئيسي"></nav>
 
-      <!-- المتجر -->
-      <section class="pane" data-pane-id="store">
-        <h2 class="title-gold">المتجر</h2>
-        <div class="shop-tabs" id="store-tabs"></div>
-        <div class="shop-grid big" id="store-grid"></div>
-      </section>
-
-      <!-- باس المعركة -->
-      <section class="pane" data-pane-id="bp">
-        <h2 class="title-gold">🎖️ <span id="bp-title">باس المعركة</span></h2>
-        <div class="bp-head glass">
-          <div>
-            <div class="bp-tier">مستواك: <b id="bp-tier-num">1</b> / 50</div>
-            <div class="bp-bar"><i id="bp-fill"></i><span id="bp-xptxt"></span></div>
-          </div>
-          <button class="btn-gold" id="btn-bp-buy">شراء الباس المميز (٣٢٠ 💎)</button>
-        </div>
-        <div class="bp-track glass"><h3>المسار المجاني</h3><div class="bp-strip" id="bp-free"></div></div>
-        <div class="bp-track glass premium"><h3>المسار المميز</h3><div class="bp-strip" id="bp-prem"></div></div>
-      </section>
-
-      <!-- المهام -->
-      <section class="pane" data-pane-id="missions">
-        <h2 class="title-gold">المهام والإنجازات</h2>
-        <div class="tabs">
-          <button class="tab active" data-mtab="daily">يومية</button>
-          <button class="tab" data-mtab="weekly">أسبوعية</button>
-          <button class="tab" data-mtab="achv">إنجازات</button>
-        </div>
-        <div class="mission-list" id="mission-list"></div>
-      </section>
-
-      <!-- الترتيب -->
-      <section class="pane" data-pane-id="rank">
-        <h2 class="title-gold">لوحة الأبطال</h2>
-        <div class="tabs">
-          <button class="tab active" data-rtab="kills">الإقصاءات</button>
-          <button class="tab" data-rtab="wins">الانتصارات</button>
-          <button class="tab" data-rtab="damage">الضرر</button>
-        </div>
-        <div class="rank-list" id="rank-list"></div>
-      </section>
-
-      <!-- الأصدقاء -->
-      <section class="pane" data-pane-id="friends">
-        <h2 class="title-gold">الأصدقاء</h2>
-        <div class="row">
-          <input id="friend-name" placeholder="اسم اللاعب" />
-          <button class="btn-gold" id="btn-add-friend">إضافة صديق</button>
-        </div>
-        <div class="friend-list" id="friend-list"></div>
-      </section>
-
-      <!-- 🕌 مواقيت الصلاة -->
-      <section class="pane" data-pane-id="prayer">
-        <h2 class="title-gold">🕌 مواقيت الصلاة وحارس الصلاة</h2>
-        <p class="hint">عند دخول وقت <b>الظهر</b> أو <b>العصر</b> أو <b>المغرب</b> أو <b>العشاء</b> تتوقّف اللعبة تماماً حتى تؤكّد أنك صليت. إن اخترت «لم أصلِّ» تُغلق اللعبة وتُطلب منك صورة وأنت تصلي.</p>
-        <div class="prayer-grid">
-          <div class="glass prayer-card">
-            <h3 class="sub">مواقيت اليوم</h3>
-            <div id="prayer-times-list" class="ptimes"></div>
-            <div class="prayer-next" id="prayer-next">—</div>
-          </div>
-          <div class="glass prayer-card">
-            <h3 class="sub">الإعدادات</h3>
-            <div class="settings-grid">
-              <label class="check"><input type="checkbox" id="prayer-enabled" checked /> تفعيل حارس الصلاة</label>
-              <label class="check"><input type="checkbox" id="prayer-fajr" /> إضافة صلاة الفجر للحارس</label>
-              <label>المدينة <select id="prayer-city"></select></label>
-              <label>طريقة الحساب <select id="prayer-method"></select></label>
-              <label>مذهب العصر
-                <select id="prayer-asr">
-                  <option value="shafi">الجمهور (ظل المثل)</option>
-                  <option value="hanafi">الحنفي (ظل المثلين)</option>
-                </select>
-              </label>
-              <label>خط العرض <input type="number" step="0.0001" id="prayer-lat" /></label>
-              <label>خط الطول <input type="number" step="0.0001" id="prayer-lng" /></label>
-            </div>
-            <button class="btn-ghost" id="prayer-locate">📍 تحديد موقعي تلقائياً</button>
-          </div>
-          <div class="glass prayer-card wide">
-            <h3 class="sub">سجل إثبات الصلاة (محفوظ على جهازك فقط)</h3>
-            <div class="proofs" id="prayer-proofs"></div>
-          </div>
-        </div>
-      </section>
-    </main>
-  </div>
-</div>
-
-<!-- ================= اختيار النمط والخريطة ================= -->
-<div class="screen" id="scr-modes">
-  <div class="modal glass wide">
-    <h2 class="title-gold" id="modes-title">اختر نمط المعركة</h2>
-    <div class="mode-grid" id="mode-grid"></div>
-    <h3 class="sub">🗺️ اختر الأرض (خمس خرائط بأشكال مختلفة)</h3>
-    <div class="map-grid" id="map-grid"></div>
-    <div class="row end">
-      <button class="btn-ghost" id="btn-modes-back">رجوع</button>
-      <button class="btn-gold big" id="btn-modes-go">ابدأ المعركة ⚔️</button>
-    </div>
-    <div class="offline-opts hidden" id="offline-opts">
-      <h3 class="sub">إعدادات الأوفلاين</h3>
-      <div class="row wrap">
-        <label>عدد الخصوم: <input type="range" id="off-bots" min="9" max="49" value="39" /><b id="off-bots-v">39</b></label>
-        <label>صعوبة البوتات:
-          <select id="off-diff">
-            <option value="rookie">مبتدئ</option>
-            <option value="normal" selected>عادي</option>
-            <option value="veteran">محترف</option>
-            <option value="pro">أسطوري</option>
-            <option value="mixed">مختلط</option>
-          </select></label>
-      </div>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
     </div>
   </div>
 </div>
 
-<!-- ================= غرفة الأصدقاء ================= -->
-<div class="screen" id="scr-room">
-  <div class="modal glass wide">
-    <h2 class="title-gold">غرفة خاصة</h2>
-    <div class="row">
-      <div class="code-box">رمز الغرفة: <b id="room-code">----</b></div>
-      <input id="join-code" placeholder="أدخل رمز غرفة" maxlength="6" />
-      <button class="btn-gold" id="btn-join-code">انضمام</button>
-    </div>
-    <div class="room-players" id="room-players"></div>
-    <div class="row end">
-      <div class="countdown" id="room-count">٨</div>
-      <button class="btn-ghost" id="btn-room-leave">خروج</button>
-      <button class="btn-gold big" id="btn-room-ready">جاهز! ✅</button>
-    </div>
-    <div class="chat-box glass">
-      <div class="chat-log" id="room-chat"></div>
-      <div class="row"><input id="room-chat-input" placeholder="اكتب رسالة..." /><button class="btn-ghost" id="btn-room-chat">إرسال</button></div>
-    </div>
-  </div>
+<!-- ============ BOTTOM SHEET / MODAL ============ -->
+<div class="overlay" id="overlay" hidden>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
 </div>
 
-<!-- ================= الـ HUD ================= -->
-<div id="hud" class="hidden">
-  <canvas id="game-canvas"></canvas>
-
-  <div class="hud-top">
-    <div class="mini-wrap glass"><canvas id="minimap" width="220" height="220"></canvas>
-      <div class="zone-timer" id="zone-timer">استعداد</div>
-    </div>
-    <div class="hud-center">
-      <div class="compass" id="compass"></div>
-      <div class="match-info glass">
-        <span class="alive">👤 <b id="hud-alive">50</b></span>
-        <span class="tkills">☠️ <b id="hud-kills">0</b></span>
-        <span class="mtimer" id="hud-timer">00:00</span>
-        <span class="fps" id="hud-fps" title="معدل الإطارات">60 FPS</span>
-        <span class="mode" id="hud-mode">فردي</span>
-        <span class="ping" id="hud-ping">--</span>
-      </div>
-      <div class="tdm-score hidden" id="tdm-score">🔵 0 : 0 🔴</div>
-    </div>
-    <div class="killfeed" id="killfeed"></div>
-  </div>
-
-  <div class="hitmarker" id="hitmarker"></div>
-  <div class="dmg-popups" id="dmg-popups"></div>
-  <div class="crosshair" id="crosshair"><i></i><i></i><i></i><i></i><span></span></div>
-  <div class="center-msg" id="center-msg"></div>
-  <div class="big-msg" id="big-msg"></div>
-
-  <div class="hud-left">
-    <div class="bars">
-      <div class="bar hp"><i id="bar-hp"></i><span id="hp-txt">100</span></div>
-      <div class="bar sh"><i id="bar-sh"></i><span id="sh-txt">0</span></div>
-      <div class="bar bo"><i id="bar-bo"></i><span id="bo-txt">0</span></div>
-    </div>
-    <div class="gear" id="hud-gear"></div>
-  </div>
-
-  <div class="hud-right">
-    <div class="weapons" id="hud-weapons"></div>
-    <div class="ammo-box"><b id="hud-ammo">0</b><span>/</span><i id="hud-reserve">0</i><em id="hud-wname">—</em></div>
-    <div class="items" id="hud-items"></div>
-  </div>
-
-  <div class="hud-bottom">
-    <div class="hints glass" id="hud-hints">WASD حركة · الماوس للنظر · يسار: رمي · يمين: تصويب · Shift جري · C انحناء · Z استلقاء · Tab النتائج</div>
-  </div>
-
-  <!-- تلميح قفل المؤشر (المنظور ثلاثي الأبعاد) -->
-  <div class="look-hint hidden" id="look-hint">
-    <div class="lh-box glass">
-      <b>🖱️ انقر للتحكم بالماوس</b>
-      <span>حرك الماوس للنظر حولك · Esc للخروج من القفل</span>
-    </div>
-  </div>
-
-  <!-- التحكم بالماوس: الهبوط -->
-  <div class="jump-phase hidden" id="jump-phase">
-    <div class="jump-box glass">
-      <h3 class="title-gold">مرحلة الهبوط بالمظلة</h3>
-      <canvas id="dropmap" width="420" height="420"></canvas>
-      <p>اختر نقطة الهبوط بالنقر على الخريطة، أو اقفز الآن مع النزول التدريجي.</p>
-      <button class="btn-gold big" id="btn-jump">اقفز الآن 🪂</button>
-    </div>
-  </div>
-
-  <div class="scoreboard hidden" id="scoreboard"><div class="sb-inner glass"><h3>النتائج</h3><div id="sb-body"></div></div></div>
-
-  <div class="chat-live glass hidden" id="chat-live"></div>
-
-  <!-- أزرار اللمس — تخطيط أفقي احترافي (مثل بابجي / فري فاير) -->
-  <div class="touch hidden" id="touch-ui">
-    <!-- عصا حركة عائمة: تظهر حيث تضع إبهامك -->
-    <div class="stick idle" id="stick"><i id="stick-knob"></i><em class="stick-hint">تحرّك</em></div>
-    <!-- أعلى اليسار: أزرار صغيرة (النتائج + ملء الشاشة) -->
-    <div class="tmini" id="t-mini">
-      <button class="tbtn xs" data-tbtn="score" title="النتائج">📊</button>
-      <button class="tbtn xs" data-tbtn="fs" title="ملء الشاشة">⛶</button>
-    </div>
-    <!-- عمود الأدوات — الحافة اليمنى فوق عنقود القتال -->
-    <div class="tutil" id="t-util">
-      <button class="tbtn sm" data-tbtn="pickup" title="التقاط">🎒</button>
-      <button class="tbtn sm" data-tbtn="heal" title="علاج">💊</button>
-      <button class="tbtn sm" data-tbtn="grenade" title="قنبلة">💣</button>
-      <button class="tbtn sm" data-tbtn="skill" title="مهارة">✨</button>
-      <button class="tbtn sm" data-tbtn="swap" title="تبديل السلاح">🔀</button>
-      <button class="tbtn sm" data-tbtn="car" title="مركبة">🚙</button>
-    </div>
-    <!-- عنقود القتال (أسفل اليمين): رمي كبير في الزاوية -->
-    <div class="tcluster">
-      <button class="tbtn mid" data-tbtn="reload" title="تعبئة">🔄</button>
-      <button class="tbtn mid" data-tbtn="jump" title="قفز/تسلّق">🦘</button>
-      <button class="tbtn aim" data-tbtn="aim" title="تصويب">🎯</button>
-      <button class="tbtn mid" data-tbtn="prone" title="استلقاء">🛌</button>
-      <button class="tbtn mid" data-tbtn="crouch" title="انحناء">🧎</button>
-      <button class="tbtn fire" data-tbtn="fire" title="إطلاق">🔥</button>
-    </div>
-    <!-- زر رمي إضافي لليد اليسرى -->
-    <button class="tbtn fire2" data-tbtn="fire" title="إطلاق">🔥</button>
-  </div>
-
-  <div class="pause hidden" id="pause">
-    <div class="modal glass">
-      <h2 class="title-gold">إيقاف مؤقت</h2>
-      <button class="btn-gold big" id="btn-resume">متابعة</button>
-      <button class="btn-ghost" id="btn-quit">الخروج من المباراة</button>
-    </div>
-  </div>
-</div>
-
-<!-- ================= النتائج ================= -->
-<div class="screen" id="scr-results">
-  <div class="modal glass wide results">
-    <div class="win-title" id="res-title">نتيجة المباراة</div>
-    <div class="res-place" id="res-place">#1</div>
-    <div class="res-grid">
-      <div class="res-item"><b id="res-kills">0</b><span>إقصاءات</span></div>
-      <div class="res-item"><b id="res-dmg">0</b><span>ضرر</span></div>
-      <div class="res-item"><b id="res-hs">0</b><span>إصابات رأس</span></div>
-      <div class="res-item"><b id="res-time">0:00</b><span>مدة الصمود</span></div>
-    </div>
-    <div class="reward-row" id="res-rewards"></div>
-    <div class="xp-gain" id="res-xp"></div>
-    <div class="row end">
-      <button class="btn-ghost" id="btn-res-menu">القائمة الرئيسية</button>
-      <button class="btn-gold big" id="btn-res-again">مباراة أخرى ⚔️</button>
-    </div>
-  </div>
-</div>
-
-<!-- ================= الإعدادات ================= -->
-<div class="screen" id="scr-settings">
-  <div class="modal glass wide">
-    <h2 class="title-gold">الإعدادات</h2>
-    <div class="settings-grid">
-      <label>صوت المؤثرات <input type="range" id="set-sfx" min="0" max="100" /></label>
-      <label>الحساسية <input type="range" id="set-sens" min="20" max="300" /></label>
-      <label>الجودة
-        <select id="set-quality"><option value="auto" selected>تلقائي حسب جهازك (موصى بها)</option><option value="low">منخفضة</option><option value="medium">متوسطة</option><option value="high">عالية</option><option value="ultra">فائقة</option></select>
-      </label>
-      <label>منظور اللعب
-        <select id="set-view">
-          <option value="fps" selected>ثلاثي الأبعاد — منظور الشخص الأول</option>
-          <option value="tps">ثلاثي الأبعاد — منظور الشخص الثالث</option>
-          <option value="top">ثنائي الأبعاد — من الأعلى (كلاسيكي)</option>
-        </select>
-      </label>
-      <label>حساسية النظر باللمس <input type="range" id="set-tsens" min="20" max="300" /></label>
-      <label class="check"><input type="checkbox" id="set-autofire" /> إطلاق تلقائي عند التصويب</label>
-      <label class="check"><input type="checkbox" id="set-aimassist" checked /> مساعدة التصويب (هاتف)</label>
-      <label class="check"><input type="checkbox" id="set-vibrate" checked /> اهتزاز الأزرار (هاتف)</label>
-      <label class="check"><input type="checkbox" id="set-tapfire" /> نقرة على جهة النظر = إطلاق</label>
-      <label class="check"><input type="checkbox" id="set-blood" checked /> تأثيرات الدم</label>
-      <label class="check"><input type="checkbox" id="set-touch" /> أزرار اللمس (للهاتف)</label>
-    </div>
-    <div class="row end"><button class="btn-gold" id="btn-settings-save">حفظ</button><button class="btn-ghost" id="btn-settings-close">إغلاق</button></div>
-  </div>
-</div>
-
-<!-- ================= 🕌 قفل وقت الصلاة ================= -->
-<div class="prayer-lock hidden" id="prayer-lock" role="dialog" aria-modal="true" aria-hidden="true">
-  <div class="prayer-box glass">
-    <div class="prayer-mosque">🕌</div>
-    <h2 class="title-gold" id="prayer-title">حان وقت الصلاة</h2>
-    <p class="prayer-sub" id="prayer-sub">اللعبة متوقفة حتى تؤكّد صلاتك.</p>
-
-    <!-- خطوة ١: السؤال -->
-    <div data-prayer-step="ask">
-      <div class="prayer-ayah">«إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَوْقُوتًا»</div>
-      <h3 class="prayer-q">هل صليت؟</h3>
-      <div class="prayer-actions">
-        <button class="btn-gold big" id="prayer-yes">✅ نعم، صليت</button>
-        <button class="btn-ghost big" id="prayer-no">❌ لا، لم أصلِّ بعد</button>
-      </div>
-      <p class="hint">اختيارك أمانة — «لا» تُغلق اللعبة وتطلب صورة لك وأنت تصلي.</p>
-    </div>
-
-    <!-- خطوة ٢: الكاميرا -->
-    <div data-prayer-step="cam" class="hidden">
-      <h3 class="prayer-q" id="prayer-cam-title">📵 تم إغلاق اللعبة — صوّر نفسك وأنت تصلّي</h3>
-      <div class="prayer-cam-wrap">
-        <video id="prayer-cam" playsinline muted autoplay></video>
-      </div>
-      <p class="prayer-note" id="prayer-cam-note">اضغط «تشغيل الكاميرا» ثم صوّر نفسك وأنت تصلّي.</p>
-      <div class="prayer-actions">
-        <button class="btn-gold" id="prayer-cam-start">🎥 تشغيل الكاميرا</button>
-        <button class="btn-gold big" id="prayer-capture">📸 التقاط الصورة</button>
-        <button class="btn-ghost" id="prayer-cam-switch">🔄 تبديل الكاميرا</button>
-      </div>
-      <div class="row center hidden" id="prayer-upload-row">
-        <label class="btn-ghost upload-lbl">🖼️ اختر صورة من المعرض
-          <input type="file" id="prayer-file" accept="image/*" capture="user" hidden />
-        </label>
-      </div>
-    </div>
-
-    <!-- خطوة ٣: مراجعة الصورة -->
-    <div data-prayer-step="shot" class="hidden">
-      <h3 class="prayer-q">راجع صورتك ثم اعتمدها</h3>
-      <div class="prayer-cam-wrap"><img id="prayer-shot" alt="صورة إثبات الصلاة" /></div>
-      <div class="prayer-actions">
-        <button class="btn-ghost" id="prayer-retake">↩️ إعادة التصوير</button>
-        <button class="btn-gold big" id="prayer-submit">✔️ اعتماد الصورة وفتح اللعبة</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- صندوق منبثق عام -->
-<div id="toast-wrap"></div>
-<div class="modal-wrap hidden" id="modal-wrap"><div class="modal glass" id="modal-body"></div></div>
-
+<script src="js/icons.js"></script>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
 <script>
-  /* =======================================================================
-     مدير الوضع الأفقي — اللعبة لا تعمل عمودياً إطلاقاً على أي جهاز
-     • أي شاشة عمودية (هاتف/تابلت/نافذة ضيقة) تُحجب بطبقة ملء الشاشة
-     • محاولة قفل الاتجاه أفقياً + ملء الشاشة تلقائياً عند أول تفاعل (أندرويد)
-     • تجميد حلقة اللعب نهائياً أثناء الحجب (window.__orkPortraitBlocked)
-     ======================================================================= */
-  (function () {
-    var overlay = null, msgEl = null, noteEl = null, lastState = null, lockedOnce = false;
-    var isCoarse = false, hasTouch = false;
-    try { isCoarse = window.matchMedia('(pointer: coarse)').matches; } catch (e) { }
-    try { hasTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0); } catch (e) { }
-    function uaMobile() { return /Mobi|Android|iPhone|iPad|iPod|Mobile|Silk|Kindle/i.test(navigator.userAgent || ''); }
-    function isTouchDevice() { return isCoarse || hasTouch || uaMobile(); }
-
-    /* أبعاد العرض الفعلية (visualViewport أدق على الهواتف مع أشرطة النظام) */
-    function viewport() {
-      var w = window.innerWidth, h = window.innerHeight;
-      try {
-        if (window.visualViewport) { w = window.visualViewport.width; h = window.visualViewport.height; }
-      } catch (e) { }
-      return { w: Math.round(w), h: Math.round(h) };
-    }
-    /* عمودي = الارتفاع أكبر من العرض بهامش ٢٪ (يمنع الرفرفة على الشاشات شبه المربعة) */
-    function isPortrait() {
-      var v = viewport();
-      return v.h > v.w * 1.02;
-    }
-
-    function update() {
-      if (!overlay) {
-        overlay = document.getElementById('rotate-overlay');
-        msgEl = document.getElementById('rotate-msg');
-        noteEl = document.getElementById('rotate-note');
-      }
-      var blocked = isPortrait();
-      window.__orkPortraitBlocked = blocked;
-      try {
-        if (overlay) overlay.classList.toggle('visible', blocked);
-        document.documentElement.classList.toggle('force-landscape', blocked);
-        document.body.classList.toggle('portrait-blocked', blocked);
-        document.body.style.overflow = blocked ? 'hidden' : '';
-      } catch (e) { }
-      if (blocked !== lastState) {
-        lastState = blocked;
-        if (blocked) {
-          /* نص مناسب للجهاز: هاتف أم نافذة كمبيوتر ضيقة */
-          try {
-            if (msgEl) {
-              msgEl.innerHTML = isTouchDevice()
-                ? 'قم بتدوير هاتفك أفقياً للمتابعة<br><span>الوضع العمودي غير مدعوم إطلاقاً</span>'
-                : 'وسّع نافذة المتصفح أو دوّر الشاشة<br><span>اللعبة مصممة للوضع الأفقي فقط</span>';
-            }
-            if (noteEl) noteEl.style.display = isTouchDevice() ? '' : 'none';
-          } catch (e) { }
-          /* أغلق أي تركيز (لوحة مفاتيح مفتوحة) وأوقف أي تمرير */
-          try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) { }
-        }
-      }
-    }
-
-    /* محاولة قفل الاتجاه أفقياً — تحتاج ملء الشاشة على أندرويد كروم */
-    async function tryLock() {
-      try {
-        if (screen.orientation && screen.orientation.lock && document.visibilityState === 'visible') {
-          await screen.orientation.lock('landscape').catch(function () { });
-          lockedOnce = true;
-        }
-      } catch (e) { }
-      setTimeout(update, 150); setTimeout(update, 600);
-    }
-    /* ملء الشاشة ثم القفل الأفقي (يحتاج إيماءة مستخدم) */
-    async function goLandscape() {
-      try {
-        if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
-          await document.documentElement.requestFullscreen().catch(function () { });
-        }
-      } catch (e) { }
-      await tryLock();
-    }
-    window.__orkTryLandscape = function () {
-      if (isPortrait()) return goLandscape();     // عمودي: حاول التدوير التلقائي
-      return tryLock();                           // أفقي: ثبّت الاتجاه فقط
-    };
-
-    /* زر الطبقة: قفل أفقي + ملء شاشة */
-    document.addEventListener('click', function (e) {
-      var btn = e.target && e.target.closest ? e.target.closest('#btn-rotate-try') : null;
-      if (!btn) return;
-      e.preventDefault();
-      goLandscape();
-    });
-
-    /* مراقبة كل تغيّر للاتجاه/الحجم على كل الأنظمة */
-    window.addEventListener('resize', update);
-    window.addEventListener('orientationchange', function () { setTimeout(update, 100); setTimeout(update, 350); });
-    document.addEventListener('DOMContentLoaded', update);
-    try { window.visualViewport && window.visualViewport.addEventListener('resize', update); } catch (e) { }
-    /* فحص دوري خفيف: بعض المتصفحات لا تطلق resize عند كل الحالات */
-    setInterval(update, 500);
-
-    /* أول لمسة/نقرة: حاول القفل الأفقي تلقائياً (يعمل على أندرويد).
-       ملء الشاشة التلقائي للأجهزة اللمسية فقط — الكمبيوتر لا يُجبر عليه. */
-    function firstGesture() {
-      if (lockedOnce) return;
-      if (!isTouchDevice()) { tryLock(); return; }
-      if (document.fullscreenElement || !document.documentElement.requestFullscreen) { tryLock(); return; }
-      goLandscape();
-    }
-    window.addEventListener('touchend', firstGesture, { once: true, passive: true });
-    window.addEventListener('click', firstGesture, { once: true });
-    update();
-  })();
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
 </script>
-<script type="module" src="/js/main.js" onerror="window.__orkBootFail && window.__orkBootFail('تعذّر تحميل ملفات اللعبة (main.js)')"></script>
 </body>
 </html>

@@ -1,19 +1,20 @@
 {
-  "name": "أورك زون | ORK ZONE",
-  "short_name": "أورك زون",
-  "description": "لعبة باتل رويال عربية — تعمل بالوضع الأفقي فقط على كل الأجهزة",
+  "name": "موشن PRO MOTION — استوديو المونتاج",
+  "short_name": "موشن PRO",
+  "description": "تطبيق مونتاج وصناعة الفيديو والموشن جرافيك بالعربي: تايم لاين متعدد الطبقات، نصوص متحركة، انتقالات، مؤثرات، فلاتر، صوتيات وتصدير حتى 4K.",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "/",
-  "scope": "/",
-  "display": "fullscreen",
-  "display_override": ["fullscreen", "standalone"],
-  "orientation": "landscape",
-  "background_color": "#070a0f",
-  "theme_color": "#0a0e14",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "fullscreen", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#05060f",
+  "theme_color": "#05060f",
+  "categories": ["video", "productivity", "graphics"],
   "icons": [
-    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-1024.png", "sizes": "1024x1024", "type": "image/png", "purpose": "maskable" }
   ]
 }

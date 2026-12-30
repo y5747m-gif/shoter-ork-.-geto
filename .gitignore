@@ -2,9 +2,13 @@
 node_modules/
 npm-debug.log*
 
-# بيانات السيرفر المحلية (حسابات وترتيب)
-data/
-
-# ملفات مؤقتة
-*.tmp.mjs
+# مخرجات البناء المؤقتة (الـ APK النهائي داخل public/download)
+android/obj/
+android/assets/
+android/build/
+*.idsig
+*.tmp
 .tmp/
+
+# بيانات محلية
+data/

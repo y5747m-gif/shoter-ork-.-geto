@@ -1,42 +1,18 @@
 {
-  "name": "ork-zone",
-  "version": "1.0.0",
-  "description": "ORK ZONE - لعبة باتل رويال عربية (أونلاين + أوفلاين) بأسلوب بابجي و فري فاير",
+  "name": "motion-pro-motion",
+  "version": "2.0.0",
+  "description": "موشن PRO MOTION — استوديو مونتاج وصناعة فيديو عربي (PWA + تطبيق أندرويد APK)",
   "type": "module",
   "main": "server/index.js",
   "scripts": {
     "start": "node server/index.js",
     "dev": "node server/index.js",
-    "test": "node tests/smoke.test.js",
-    "test:online": "node tests/online.test.js",
-    "test:client": "node tests/client.test.js",
-    "test:loading": "node tests/loading.test.js",
-    "test:render": "node tests/render3d.test.js",
-    "test:static": "node tests/static.test.js",
-    "test:all": "node tests/smoke.test.js && node tests/loading.test.js && node tests/render3d.test.js && node tests/mobile.test.js && node tests/landscape.test.js && node tests/prayer.test.js && node tests/client.test.js && node tests/static.test.js && node tests/online.test.js",
-    "previews": "node tools/preview.mjs",
-    "test:mobile": "node tests/mobile.test.js",
-    "test:landscape": "node tests/landscape.test.js",
-    "test:prayer": "node tests/prayer.test.js",
-    "review": "node tools/review.mjs"
+    "test": "node tests/app.test.js",
+    "apk": "node tools/build-apk.mjs",
+    "icons": "node tools/make-icons.mjs"
   },
-  "engines": {
-    "node": ">=18"
-  },
-  "dependencies": {
-    "express": "^4.19.2",
-    "ws": "^8.18.0"
-  },
-  "keywords": [
-    "battle-royale",
-    "game",
-    "multiplayer",
-    "pubg",
-    "free-fire"
-  ],
+  "engines": { "node": ">=18" },
+  "keywords": ["video-editor", "motion-graphics", "arabic", "rtl", "pwa", "apk", "timeline"],
   "license": "MIT",
-  "devDependencies": {
-    "jsdom": "^24.1.0",
-    "@napi-rs/canvas": "^0.1.60"
-  }
+  "private": true
 }
