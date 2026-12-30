@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">موشن PRO</string>
+    <string name="app_full_name">موشن PRO MOTION</string>
+    <string name="offline_hint">التطبيق يعمل بدون إنترنت</string>
+</resources>
